@@ -8,7 +8,7 @@ import { isAllowedRepo, PROJECTS } from "../lib/projects";
 //
 // Credentials come from Vercel Connect: no bot token or public key lives in the
 // environment. Connect verifies each interaction's signature and mints the bot
-// token per request. The connector UID defaults to discord/lisaknipfer-agent.
+// token per request. The connector UID defaults to discord/coding-agent.
 //
 // Only the owner may drive this agent. Returning null ignores the interaction.
 const OWNER_ID = process.env.DISCORD_OWNER_ID;
@@ -43,7 +43,7 @@ function identity(
 
 export default discordChannel({
   credentials: connectDiscordCredentials(
-    process.env.DISCORD_CONNECTOR ?? "discord/lisaknipfer-agent",
+    process.env.DISCORD_CONNECTOR ?? "discord/coding-agent",
   ),
 
   onCommand: (_ctx, interaction) => {

@@ -11,11 +11,14 @@ expect to check the exact prompt or flag name when you run them.
 ## 0. What this thing does
 
 A Discord slash command, run only by the account in `DISCORD_OWNER_ID`, starts an eve session.
-The session gets a disposable Vercel Sandbox, clones `alexknipfer/lisaknipfer.com`, makes a
-feature branch off `develop`, implements the request, runs `pnpm check && pnpm typecheck &&
-pnpm test`, pushes, and opens a **draft** pull request. It replies in Discord with the PR link.
+The session gets a disposable Vercel Sandbox, clones the project you named, makes a feature branch
+off that repo's default branch, implements the request, runs the repo's own checks, pushes, and
+opens a **draft** pull request. It replies in Discord with the PR link.
 
-It cannot merge, cannot push to `develop` (unless you let it), and never sees a real GitHub token:
+The projects it can build live in `agent/lib/projects.ts`. Anything not listed there is refused,
+and `alexknipfer/lisaknipfer.com` is the one entry today — steps 4–7 below use it as the example.
+
+It cannot merge, cannot push to a default branch, and never sees a real GitHub token:
 `git__gh` leases a repository-scoped token at the sandbox firewall, and the sandbox only holds a
 placeholder.
 
@@ -35,7 +38,7 @@ Node 26 is pinned in `package.json`. Node 24 or 25 will install but may fail at 
 ## 2. Install and typecheck
 
 ```bash
-cd ~/Projects/lisaknipfer-agent
+cd ~/Projects/coding-agent
 pnpm install
 pnpm typecheck      # must pass before you touch Vercel
 ```
@@ -45,7 +48,7 @@ pnpm typecheck      # must pass before you touch Vercel
 ## 3. Link the Vercel project
 
 ```bash
-npx eve link --non-interactive --project lisaknipfer-agent
+npx eve link --non-interactive --project coding-agent
 ```
 
 This creates (or attaches to) the Vercel project that will host the agent. If it asks for a team,
@@ -57,7 +60,7 @@ add `--team <team-id-or-slug>`.
 
 In <https://discord.com/developers/applications>:
 
-1. **New Application** → name it (e.g. `lisaknipfer-agent`).
+1. **New Application** → name it (e.g. `coding-agent`).
 2. **General Information** → copy **Application ID** and **Public Key**.
 3. **Bot** → **Reset Token** → copy the **bot token**. You will not see it again; store it in your
    password manager, because Vercel Connect needs it in the next step.
@@ -70,19 +73,19 @@ In <https://discord.com/developers/applications>:
 ## 5. Create the Vercel Connect Discord connector
 
 ```bash
-vercel connect create discord --name lisaknipfer-agent
+vercel connect create discord --name coding-agent
 ```
 
 It prompts for the application id, bot token, and public key from step 4 **UNVERIFIED** (the CLI
 flow may differ; the dashboard equivalent is Vercel → Connect → Create Connector → Discord).
-The result is a connector UID of `discord/lisaknipfer-agent`, which is the default in
+The result is a connector UID of `discord/coding-agent`, which is the default in
 `agent/channels/discord.ts`. If Connect gives you a different UID, set `DISCORD_CONNECTOR`.
 
 ## 6. Attach the connector to the project with a trigger
 
 ```bash
-vercel connect attach discord/lisaknipfer-agent \
-  --project lisaknipfer-agent \
+vercel connect attach discord/coding-agent \
+  --project coding-agent \
   --environment production \
   --triggers \
   --trigger-path /eve/v1/discord
@@ -138,9 +141,9 @@ In Vercel → Connect → **Create Connector → GitHub**:
 
 - Create/install a GitHub App on **only** `alexknipfer/lisaknipfer.com`.
 - Permissions: **Contents: read & write**, **Pull requests: read & write**. Nothing else.
-- CLI equivalent **UNVERIFIED** for this provider: `vercel connect create github --name lisaknipfer-agent`.
+- CLI equivalent **UNVERIFIED** for this provider: `vercel connect create github --name coding-agent`.
 
-This produces the connector UID `github/lisaknipfer-agent`, which is the default in
+This produces the connector UID `github/coding-agent`, which is the default in
 `agent/lib/github.ts`. Set `GITHUB_CONNECTOR` if yours differs.
 
 The repos the agent may push to come from `agent/lib/projects.ts`, not from this step. The
@@ -161,8 +164,8 @@ vercel env add DISCORD_OWNER_ID production     # your Discord user id
 Optional:
 
 ```bash
-vercel env add DISCORD_CONNECTOR production    # default discord/lisaknipfer-agent
-vercel env add GITHUB_CONNECTOR production     # default github/lisaknipfer-agent
+vercel env add DISCORD_CONNECTOR production    # default discord/coding-agent
+vercel env add GITHUB_CONNECTOR production     # default github/coding-agent
 vercel env add GITHUB_REPOS production         # comma-separated allowlist override
 ```
 

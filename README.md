@@ -1,10 +1,13 @@
-# lisaknipfer-agent
+# coding-agent
 
 An [eve](https://eve.dev) coding agent that runs as a Discord bot. A person types a feature
-request in Discord with `/build`; the agent clones `alexknipfer/lisaknipfer.com` into a
-disposable [Vercel Sandbox](https://vercel.com/docs/vercel-sandbox), implements the feature on a
-branch off `develop`, runs the repo's checks, opens a **draft** pull request, and replies with
-the link.
+request in Discord with `/build`; the agent clones the requested project into a disposable
+[Vercel Sandbox](https://vercel.com/docs/vercel-sandbox), implements the feature on a branch off
+that repo's default branch, runs the repo's checks, opens a **draft** pull request, and replies
+with the link.
+
+It works across several repos, not one: `agent/lib/projects.ts` lists the projects it may build,
+and it refuses anything outside that list.
 
 - Slash command only. No Gateway relay, no Message Content intent, no DMs or mentions.
 - Only the account in `DISCORD_OWNER_ID` can drive the agent.
