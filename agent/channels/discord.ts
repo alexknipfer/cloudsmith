@@ -3,14 +3,6 @@ import { discordChannel } from "eve/channels/discord";
 
 import { isAllowedRepo, PROJECTS } from "../lib/projects";
 
-// Slash-command only. There is no `gateway` block, no relay, and no Message
-// Content intent, so the bot never reads ordinary Discord messages.
-//
-// Credentials come from Vercel Connect: no bot token or public key lives in the
-// environment. Connect verifies each interaction's signature and mints the bot
-// token per request. The connector UID defaults to discord/coding-agent.
-//
-// Only the owner may drive this agent. Returning null ignores the interaction.
 const OWNER_ID = process.env.DISCORD_OWNER_ID;
 const isOwner = (userId: string) => Boolean(OWNER_ID && userId === OWNER_ID);
 
@@ -68,6 +60,7 @@ export default discordChannel({
     }
 
     const repo = requested.trim().toLowerCase();
+
     return {
       auth: identity(interaction, { repository: repo }).auth,
       title: `Build: ${repo}`,
