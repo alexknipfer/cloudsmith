@@ -1,6 +1,6 @@
 import { defineAgent } from "eve";
 
 export default defineAgent({
-  model: "anthropic/claude-opus-5.5",
+  model: "deepseek/deepseek-v4.1-flash-1214",
   reasoning: "medium",
 });
