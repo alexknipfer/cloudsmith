@@ -1,33 +1,23 @@
 import git from "eve/extensions/git";
 
 import { brokerGitHubLease, GITHUB_CONNECTOR } from "../lib/github";
+import { ALLOWED_REPOS } from "../lib/projects";
 
-const org = process.env.GITHUB_ORG;
-
-// Without GITHUB_ORG the agent still edits and runs code in its sandbox,
-// but there is no `git__gh` tool and no GitHub credentials.
-// `authorize` is the only access control: a `gh` call runs only for
-// repositories owned by GITHUB_ORG. A turn started from a GitHub comment may
-// only act on the repository that triggered it, so a diff under review
-// cannot steer the agent into other repositories.
-export default git(
-  org
-    ? {
-        github: {
-          connector: GITHUB_CONNECTOR,
-          broker: brokerGitHubLease,
-          principalType: "app",
-          authorize: ({ auth, owner, repository }) => {
-            if (owner.toLowerCase() !== org.toLowerCase()) return false;
-            if (auth?.authenticator !== "github-webhook") return true;
-            const origin = auth.attributes.repository;
-            return (
-              typeof origin === "string" &&
-              repository !== null &&
-              repository.toLowerCase() === origin.toLowerCase()
-            );
-          },
-        },
-      }
-    : {},
-);
+// `authorize` is the only access control on `git__gh` / `git__pr`: a command
+// runs only for a repository listed in agent/lib/projects.ts. The GitHub App's
+// installation is the outer boundary; this is the inner one, so a confused
+// model or a prompt injection cannot reach a repo the Discord command did not
+// name.
+//
+// `repository` is null for commands that name no repo, such as `gh auth
+// status`. Those are allowed so the agent can diagnose its own credentials;
+// they cannot write to a repository the installation does not cover.
+export default git({
+  github: {
+    connector: GITHUB_CONNECTOR,
+    broker: brokerGitHubLease,
+    principalType: "app",
+    authorize: ({ owner, repository }) =>
+      repository === null || ALLOWED_REPOS.includes(`${owner}/${repository}`.toLowerCase()),
+  },
+});

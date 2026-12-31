@@ -22,12 +22,19 @@ agent/
   agent.ts               model and reasoning
   instructions.md        identity, repository, workflow, rules
   sandbox.ts             Vercel Sandbox with gh and git tooling
-  channels/discord.ts    owner-only /build slash command, commands and button answers
+  channels/discord.ts    owner-only /build, optional project picker, commands and button answers
   extensions/code.ts     mounts eve/extensions/code
   extensions/git.ts      mounts eve/extensions/git with Connect-brokered GitHub access
   lib/github.ts          Connect connector UID and the firewall credential broker
+  lib/projects.ts        the projects it may build and push to; the repo allowlist
 package.json             eve 1.32.0, ai, zod, @vercel/connect
 ```
+
+Adding a project is one entry in `agent/lib/projects.ts` plus a matching slash-command choice. The
+repo allowlist, the Discord picker, and the session's `repository` attribute all read from that
+table, so there is no second place to keep in sync. Everything repo-specific — base branch,
+package manager, verification commands — is read from the repo itself: the clone supplies the
+default branch, and `eve/extensions/code` loads that repo's `AGENTS.md` into the conversation.
 
 The coding capabilities come from eve's built-in [code extension](https://eve.dev/docs/code-extension);
 the git extension adds `git__gh` and the `git__pr` skill.

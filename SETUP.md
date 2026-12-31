@@ -109,12 +109,19 @@ export DISCORD_BOT_TOKEN=...
 curl -X PUT "https://discord.com/api/v10/applications/$DISCORD_APPLICATION_ID/commands" \
   -H "Authorization: Bot $DISCORD_BOT_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '[{"name":"build","description":"Build a feature in lisaknipfer.com and open a draft PR","type":1,
-    "options":[{"name":"request","description":"What should be built?","type":3,"required":true}]}]'
+  -d '[{"name":"build","description":"Build a feature and open a draft PR","type":1,
+    "options":[
+      {"name":"request","description":"What should be built?","type":3,"required":true},
+      {"name":"project","description":"Which project","type":3,"required":false,
+       "choices":[{"name":"Personal site","value":"alexknipfer/lisaknipfer.com"}]}]}]'
 ```
 
-`type: 1` is a slash command, `type: 3` is a required string option. The option is named `request`
-here; eve turns the command's string option into the prompt regardless of its name.
+`type: 1` is a slash command, `type: 3` is a string option. `request` is what the agent works on;
+`project` is optional and, with a single project configured, defaults to it — so `/build request:…`
+works without a picker. The choice values must be repos listed in `agent/lib/projects.ts`;
+`agent/channels/discord.ts` ignores any other value.
+
+`choices` is capped at 25 by Discord, which is the practical ceiling on projects per picker.
 
 Global commands can take up to an hour to appear. Install the bot to your server with the URL from
 **Installation** before trying the command.
@@ -136,26 +143,31 @@ In Vercel → Connect → **Create Connector → GitHub**:
 This produces the connector UID `github/lisaknipfer-agent`, which is the default in
 `agent/lib/github.ts`. Set `GITHUB_CONNECTOR` if yours differs.
 
-`GITHUB_ORG` is the only access control on `git__gh`: a `gh` call runs only for repositories owned
-by that account. It is already defaulted to `alexknipfer`.
+The repos the agent may push to come from `agent/lib/projects.ts`, not from this step. The
+`authorize` hook in `agent/extensions/git.ts` allows a `gh`/`git` call only when the repo appears
+in that table, so the App installation and the table are two independent gates and both have to
+name the repo.
 
 ---
 
 ## 9. Set the environment variables in Vercel
 
-Only two are required:
+Only one is required:
 
 ```bash
 vercel env add DISCORD_OWNER_ID production     # your Discord user id
-vercel env add GITHUB_ORG production           # alexknipfer
 ```
 
-Optional, if your connector UIDs are not the defaults:
+Optional:
 
 ```bash
 vercel env add DISCORD_CONNECTOR production    # default discord/lisaknipfer-agent
 vercel env add GITHUB_CONNECTOR production     # default github/lisaknipfer-agent
+vercel env add GITHUB_REPOS production         # comma-separated allowlist override
 ```
+
+Projects are configured in `agent/lib/projects.ts`, not in the environment. `GITHUB_REPOS` exists
+only to allow a repo that should not appear in the Discord picker.
 
 Your Discord user id: Discord → Settings → Advanced → **Developer Mode** on → right-click your own
 name → **Copy User ID**. If this is wrong or unset, the bot ignores every command — `isOwner`
@@ -163,11 +175,31 @@ returns false and `onCommand` returns `null`.
 
 ---
 
-## 10. Protect `develop`
+## 10. Protect the default branch
 
-In GitHub → the repo → Settings → Branches, require a pull request before merging on `develop`.
-The agent is instructed never to commit to `develop`, but instructions are not a security control;
-branch protection is. This is what keeps a confused agent from landing directly on your base branch.
+In GitHub → each repo → Settings → Branches, require a pull request before merging on the branch
+the agent branches from (`develop` for the site). The agent is instructed never to commit to it,
+but instructions are not a security control; branch protection is.
+
+---
+
+## Adding a project
+
+1. Append to `PROJECTS` in `agent/lib/projects.ts`:
+
+   ```ts
+   { label: "API", repo: "alexknipfer/some-api" },
+   ```
+
+2. Add the matching choice to the registered slash command (edit the command JSON from step 7 and
+   `PUT` it again, or edit it in the Developer Portal).
+3. Install the GitHub App on the new repo, or leave it off and the `authorize` allowlist will still
+   refuse pushes there.
+4. Redeploy.
+
+Nothing else is project-specific: the base branch comes from the clone, and the verification
+commands come from that repo's own `AGENTS.md` and `package.json`. A repo with no `AGENTS.md` puts
+more weight on the model's judgement, so write one if the conventions are not obvious.
 
 ---
 
