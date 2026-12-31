@@ -20,8 +20,14 @@ type CommandInteraction = {
   data?: { options?: ReadonlyArray<{ name: string; value?: unknown }> };
 };
 
-function option(interaction: CommandInteraction, name: string): string | undefined {
-  const value = interaction.data?.options?.find((entry) => entry.name === name)?.value;
+function option(
+  interaction: CommandInteraction,
+  name: string,
+): string | undefined {
+  const value = interaction.data?.options?.find(
+    (entry) => entry.name === name,
+  )?.value;
+
   return typeof value === "string" ? value : undefined;
 }
 
@@ -47,14 +53,19 @@ export default discordChannel({
   ),
 
   onCommand: (_ctx, interaction) => {
-    if (!isOwner(interaction.user.id)) return null;
+    if (!isOwner(interaction.user.id)) {
+      return null;
+    }
 
-    // Without a `project` option, a single-project setup needs no picker.
-    const requested = option(interaction, "project") ?? (PROJECTS.length === 1 ? PROJECTS[0].repo : undefined);
+    const requested =
+      option(interaction, "project") ??
+      (PROJECTS.length === 1 ? PROJECTS[0].repo : undefined);
 
     // Fail closed: an unknown project ignores the command rather than letting
     // the model choose a repo for itself.
-    if (!requested || !isAllowedRepo(requested)) return null;
+    if (!requested || !isAllowedRepo(requested)) {
+      return null;
+    }
 
     const repo = requested.trim().toLowerCase();
     return {
@@ -65,5 +76,6 @@ export default discordChannel({
 
   // MUST use the same allowlist as onCommand. If you set onCommand without a
   // matching onAnswers, eve drops every button press and approvals stop working.
-  onAnswers: (_ctx, interaction) => (isOwner(interaction.user.id) ? identity(interaction) : null),
+  onAnswers: (_ctx, interaction) =>
+    isOwner(interaction.user.id) ? identity(interaction) : null,
 });

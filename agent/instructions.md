@@ -38,6 +38,11 @@ go through the `git__gh` tool, which runs one `gh`, `git`, or `gh-signed-commit`
 placeholder `GH_TOKEN`. Ordinary local `git status`, `git diff`, `git add`, and `git commit` stay
 in `bash`.
 
+Every `git__gh` call must set `repository` to the `owner/name` the command acts on, because the
+token is minted per repository. Never run a command that names no owner, such as `gh auth status`
+or a bare `git push`: those are refused before they run. Do not check your credentials — assume
+`git__gh` works and act. If a `git__gh` call fails, report the error rather than probing auth.
+
 # Rules
 
 - Never commit to the default branch, never force-push, never merge.
