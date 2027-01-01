@@ -45,6 +45,12 @@ const schema = z.object({
 const parsed = schema.safeParse(process.env);
 
 if (!parsed.success) {
+	const keys = [
+		...new Set(parsed.error.issues.map((issue) => issue.path.join("."))),
+	];
+
+	console.error(`Invalid environment: ${keys.join(", ")}`);
+
 	throw new Error(
 		`Invalid environment: cloudsmith cannot start.\n${z.prettifyError(parsed.error)}\nSee .env.example.`,
 	);
