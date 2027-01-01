@@ -2,9 +2,10 @@ import type { GitHubLeaseBroker } from "eve/extensions/git";
 import type { SandboxNetworkPolicy } from "eve/sandbox";
 import type { VercelSandboxSession } from "eve/sandbox/vercel";
 
+import { ENV } from "./env";
+
 /** Vercel Connect GitHub connector shared by the channel and the `git__gh` tool. */
-export const GITHUB_CONNECTOR =
-  process.env.GITHUB_CONNECTOR || "github/coding-agent";
+export const GITHUB_CONNECTOR = ENV.GITHUB_CONNECTOR;
 
 /**
  * Installs one repository-scoped credential lease for a `gh` command, then

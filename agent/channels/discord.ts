@@ -1,10 +1,10 @@
 import { connectDiscordCredentials } from "@vercel/connect/eve";
 import { discordChannel } from "eve/channels/discord";
 
+import { ENV } from "../lib/env";
 import { isAllowedRepo, PROJECTS } from "../lib/projects";
 
-const OWNER_ID = process.env.DISCORD_OWNER_ID;
-const isOwner = (userId: string) => Boolean(OWNER_ID && userId === OWNER_ID);
+const isOwner = (userId: string) => userId === ENV.DISCORD_OWNER_ID;
 
 /** The slice of the interaction this hook reads. */
 type CommandInteraction = {
@@ -40,9 +40,7 @@ function identity(
 }
 
 export default discordChannel({
-  credentials: connectDiscordCredentials(
-    process.env.DISCORD_CONNECTOR ?? "discord/coding-agent",
-  ),
+  credentials: connectDiscordCredentials(ENV.DISCORD_CONNECTOR),
 
   onCommand: (_ctx, interaction) => {
     if (!isOwner(interaction.user.id)) {
