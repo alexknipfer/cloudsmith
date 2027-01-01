@@ -10,7 +10,7 @@ It works across several repos, not one: `agent/lib/projects.ts` lists the projec
 and it refuses anything outside that list.
 
 - Slash command only. No Gateway relay, no Message Content intent, no DMs or mentions.
-- Only the account in `DISCORD_OWNER_ID` can drive the agent.
+- Anyone who can run the slash command can drive the agent; the repo allowlist is what stays closed.
 - Discord credentials come from a [Vercel Connect](https://vercel.com/connect/discord) connector,
   so no bot token or public key lives in the environment.
 - GitHub access comes from a GitHub App minted through Vercel Connect; the sandbox only ever holds

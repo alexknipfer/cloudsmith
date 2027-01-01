@@ -22,15 +22,6 @@ const repoList = z
 	});
 
 const schema = z.object({
-	DISCORD_OWNER_ID: z
-		.string({
-			error: "is required: the numeric Discord user id of the owner",
-		})
-		.trim()
-		.regex(/^\d{17,20}$/, {
-			error:
-				"must be the numeric Discord user id (Developer Mode > Copy User ID), not a username",
-		}),
 	DISCORD_CONNECTOR: z
 		.string({ error: "is required: the Vercel Connect Discord connector UID" })
 		.trim()

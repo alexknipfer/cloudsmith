@@ -4,8 +4,6 @@ import { discordChannel } from "eve/channels/discord";
 import { ENV } from "../lib/env";
 import { isAllowedRepo, PROJECTS } from "../lib/projects";
 
-const isOwner = (userId: string) => userId === ENV.DISCORD_OWNER_ID;
-
 /** The slice of the interaction this hook reads. */
 type CommandInteraction = {
   user: { id: string };
@@ -42,11 +40,9 @@ function identity(
 export default discordChannel({
   credentials: connectDiscordCredentials(ENV.DISCORD_CONNECTOR),
 
+  // Anyone who can run the command may dispatch a turn. What stays closed is the
+  // repository allowlist below: the inviter's identity never widens it.
   onCommand: (_ctx, interaction) => {
-    if (!isOwner(interaction.user.id)) {
-      return null;
-    }
-
     const requested =
       option(interaction, "project") ??
       (PROJECTS.length === 1 ? PROJECTS[0].repo : undefined);
@@ -65,8 +61,7 @@ export default discordChannel({
     };
   },
 
-  // MUST use the same allowlist as onCommand. If you set onCommand without a
-  // matching onAnswers, eve drops every button press and approvals stop working.
-  onAnswers: (_ctx, interaction) =>
-    isOwner(interaction.user.id) ? identity(interaction) : null,
+  // MUST use the same identity mapping as onCommand. If you set onCommand without
+  // a matching onAnswers, eve drops every button press and approvals stop working.
+  onAnswers: (_ctx, interaction) => identity(interaction),
 });
