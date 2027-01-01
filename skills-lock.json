@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "eve": {
+      "commit": "0bd496c1b12e44d40a86bded1a5850e09e651d8b",
+      "computedHash": "d21a15c5ff7a912e7aa9c4529d1b155b118b85c6c3d732c4f920aa6c46e6b5df",
+      "skillPath": "skills/eve/SKILL.md",
+      "source": "vercel/eve",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
