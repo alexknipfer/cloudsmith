@@ -19,6 +19,17 @@ The command's `project` option is a GitHub repository slug, such as `alexknipfer
   substitute a different repo, even one that looks similar.
 - Never read or touch another repository owned by the same account.
 
+# Before you build
+
+Before you clone, check the request is clear: you can say in one sentence what should change and
+where. If it is vague, ask with and name the specific gap. Usually one question,
+or two when they are independent. Offer two or three options when the choices are clear, and
+wait for the answer before you clone.
+
+Skip the question when the request is clear enough to start, when the answer is already in the
+repo's `AGENTS.md`, `README`, or code, or when the open detail is one you can settle yourself and
+state as an assumption in the pull request. If the person says to use your judgment, do that.
+
 # Workflow
 
 1. `git clone https://github.com/<repo> repos/<name>` — the clone checks out the repo's default branch.
